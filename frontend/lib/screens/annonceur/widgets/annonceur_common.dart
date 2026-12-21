@@ -6,6 +6,7 @@ import '../../../data/listing_repository.dart';
 import '../../../theme/app_colors.dart';
 import '../../../widgets/bc_button.dart';
 import '../../../widgets/bc_icon.dart';
+import '../../../widgets/bc_trend_chart.dart';
 
 /// Contenu partagé entre les vues mobile et web de l'espace bailleur pour
 /// les onglets Demandes / Statistiques / Profil (seul « Biens » diffère,
@@ -131,18 +132,123 @@ class AnnonceurStatsView extends StatelessWidget {
     final louees = listings.where((l) => l.status == 'louee').length;
     final unread = leads.where((l) => !l.isRead).length;
 
+    // Demandes reçues par jour sur les 14 derniers jours.
+    final aujourdhui = DateUtils.dateOnly(DateTime.now());
+    final parJour = <DateTime, int>{};
+    for (final lead in leads) {
+      final date = DateTime.tryParse(lead.createdAt)?.toLocal();
+      if (date == null) continue;
+      final jour = DateUtils.dateOnly(date);
+      parJour[jour] = (parJour[jour] ?? 0) + 1;
+    }
+    final points = [
+      for (var i = 13; i >= 0; i--)
+        () {
+          final jour = aujourdhui.subtract(Duration(days: i));
+          return BcTrendPoint(
+            date:
+                '${jour.day.toString().padLeft(2, '0')}/${jour.month.toString().padLeft(2, '0')}',
+            count: parJour[jour] ?? 0,
+          );
+        }(),
+    ];
+
+    // Demandes par annonce, de la plus demandée à la moins demandée.
+    final parAnnonce = <String, int>{};
+    for (final lead in leads) {
+      parAnnonce[lead.listingTitle] = (parAnnonce[lead.listingTitle] ?? 0) + 1;
+    }
+    final classement = parAnnonce.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final maximum = classement.isEmpty ? 1 : classement.first.value;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 12,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _tile('${listings.length}', 'Annonces au total'),
-          _tile('$actives', 'Publiées'),
-          _tile('$enAttente', 'En validation'),
-          _tile('$louees', 'Louées'),
-          _tile('${leads.length}', 'Demandes reçues'),
-          _tile('$unread', 'Demandes non lues', highlighted: unread > 0),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              _tile('${listings.length}', 'Annonces au total'),
+              _tile('$actives', 'Publiées'),
+              _tile('$enAttente', 'En validation'),
+              _tile('$louees', 'Louées'),
+              _tile('${leads.length}', 'Demandes reçues'),
+              _tile('$unread', 'Demandes non lues', highlighted: unread > 0),
+            ],
+          ),
+          const SizedBox(height: 18),
+          BcTrendChart(
+            title: 'Demandes reçues (14 derniers jours)',
+            points: points,
+          ),
+          const SizedBox(height: 18),
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: AppColors.paper,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: AppColors.cardShadow,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Demandes par annonce',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 14),
+                if (classement.isEmpty)
+                  const Text(
+                    'Aucune demande pour le moment.',
+                    style: TextStyle(color: AppColors.sub, fontSize: 12.5),
+                  )
+                else
+                  for (final entree in classement)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  entree.key,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '${entree.value} demande${entree.value > 1 ? 's' : ''}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.sub,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: LinearProgressIndicator(
+                              value: entree.value / maximum,
+                              minHeight: 8,
+                              backgroundColor: AppColors.greenLight,
+                              color: AppColors.green,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+              ],
+            ),
+          ),
         ],
       ),
     );

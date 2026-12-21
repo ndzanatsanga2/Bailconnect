@@ -38,7 +38,14 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
   Future<void> _submit() async {
     final identifier = _identifierController.text.trim();
     final password = _passwordController.text;
-    if (identifier.isEmpty || password.isEmpty) return;
+    if (identifier.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Renseignez votre identifiant et votre mot de passe.'),
+        ),
+      );
+      return;
+    }
     setState(() => _loading = true);
     try {
       final user = await _authRepository.login(
@@ -65,97 +72,161 @@ class _WebLoginScreenState extends State<WebLoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final large = MediaQuery.of(context).size.width >= 900;
+    final formulaire = Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 400),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: BcLogoMark(size: 52),
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'Connexion',
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.ink,
+                  letterSpacing: -0.4,
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Accédez à votre espace bailleur ou au back-office administrateur.',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppColors.sub,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 28),
+              TextField(
+                controller: _identifierController,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.username],
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: 'Email ou numéro de téléphone',
+                  filled: true,
+                  fillColor: AppColors.bg,
+                  prefixIcon: const Padding(
+                    padding: EdgeInsets.all(13),
+                    child: BcIcon('user', size: 16, color: AppColors.sub),
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(13),
+                    borderSide: const BorderSide(color: AppColors.line),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              BcPasswordField(
+                controller: _passwordController,
+                label: 'Mot de passe',
+                onSubmitted: (_) => _loading ? null : _submit(),
+              ),
+              const SizedBox(height: 22),
+              BcButton(
+                label: _loading ? 'Connexion…' : 'Se connecter',
+                onPressed: _loading ? null : _submit,
+              ),
+              const SizedBox(height: 22),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.amberLight,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Text(
+                  'Démo : bailleur.demo@bailconnect.cm · mot de passe Bailconnect2026',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: AppColors.ink,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
     return Scaffold(
-      backgroundColor: AppColors.greenDark,
+      backgroundColor: AppColors.paper,
       body: SafeArea(
         child: Stack(
           children: [
-            Positioned(
-              top: 12,
-              left: 12,
-              child: InkWell(
-                onTap: () => Navigator.of(context).maybePop(),
-                borderRadius: BorderRadius.circular(20),
-                child: const Padding(
-                  padding: EdgeInsets.all(10),
-                  child: BcIcon('back', size: 19, color: Colors.white70),
-                ),
-              ),
-            ),
-            Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 32,
-                ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 400),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 30,
-                      vertical: 32,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.paper,
-                      borderRadius: BorderRadius.circular(22),
-                      boxShadow: AppColors.cardShadowHover,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+            Row(
+              children: [
+                if (large)
+                  Expanded(
+                    child: Stack(
+                      fit: StackFit.expand,
                       children: [
-                        const Center(child: BcLogoMark(size: 56)),
-                        const SizedBox(height: 18),
-                        const Text(
-                          'Connexion',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 21,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.ink,
-                          ),
+                        Image.asset(
+                          'assets/images/duplex.jpg',
+                          fit: BoxFit.cover,
                         ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'Accédez à votre espace bailleur ou au back-office administrateur.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 13, color: AppColors.sub),
-                        ),
-                        const SizedBox(height: 26),
-                        TextField(
-                          controller: _identifierController,
-                          decoration: InputDecoration(
-                            labelText: 'Email ou numéro de téléphone',
-                            filled: true,
-                            fillColor: AppColors.bg,
-                            prefixIcon: const Padding(
-                              padding: EdgeInsets.all(13),
-                              child: BcIcon(
-                                'user',
-                                size: 16,
-                                color: AppColors.sub,
-                              ),
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(13),
-                              borderSide: const BorderSide(
-                                color: AppColors.line,
-                              ),
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0x14065C39), Color(0xE6065C39)],
                             ),
                           ),
                         ),
-                        const SizedBox(height: 14),
-                        BcPasswordField(
-                          controller: _passwordController,
-                          label: 'Mot de passe',
-                        ),
-                        const SizedBox(height: 22),
-                        BcButton(
-                          label: _loading ? 'Connexion...' : 'Se connecter',
-                          onPressed: _loading ? null : _submit,
+                        const Positioned(
+                          left: 40,
+                          right: 40,
+                          bottom: 44,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Vos biens, vos demandes,\nvos locataires.',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 30,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.15,
+                                ),
+                              ),
+                              SizedBox(height: 10),
+                              Text(
+                                'Tout votre parc locatif à Yaoundé, suivi depuis un seul écran.',
+                                style: TextStyle(
+                                  color: Color(0xE6FFFFFF),
+                                  fontSize: 15,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
+                  ),
+                Expanded(child: formulaire),
+              ],
+            ),
+            Positioned(
+              top: 12,
+              left: 12,
+              child: Material(
+                color: large ? Colors.white : Colors.transparent,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: const Padding(
+                    padding: EdgeInsets.all(10),
+                    child: BcIcon('back', size: 19, color: AppColors.ink),
                   ),
                 ),
               ),

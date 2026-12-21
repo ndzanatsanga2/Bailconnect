@@ -6,7 +6,7 @@ import '../../data/favorite_repository.dart';
 import '../../data/token_store.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_gradients.dart';
-import '../../widgets/bc_button.dart';
+import '../../widgets/bc_empty_state.dart';
 import '../../widgets/bc_icon.dart';
 import '../auth/auth_helpers.dart';
 import 'listing_detail_screen.dart';
@@ -70,24 +70,13 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     if (_checkingAuth) return const Center(child: CircularProgressIndicator());
 
     if (!_authenticated) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const BcIcon('heart', size: 36, color: AppColors.sub),
-              const SizedBox(height: 14),
-              const Text(
-                'Connectez-vous pour retrouver vos favoris',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
-              ),
-              const SizedBox(height: 18),
-              BcButton(label: 'Se connecter', expand: false, onPressed: _login),
-            ],
-          ),
-        ),
+      return BcEmptyState(
+        image: 'assets/images/chambre.jpg',
+        titre: 'Gardez vos coups de cœur',
+        texte:
+            'Connectez-vous pour enregistrer les logements qui vous plaisent et les retrouver ici.',
+        action: 'Se connecter',
+        onAction: _login,
       );
     }
 
@@ -137,9 +126,11 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   ),
                   child: Row(
                     children: [
+                      // Vignette : première photo du bien, dégradé à défaut.
                       Container(
                         width: 84,
                         height: 74,
+                        clipBehavior: Clip.antiAlias,
                         decoration: BoxDecoration(
                           gradient:
                               AppGradients.all[favorite.listing.id %
@@ -148,6 +139,20 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                             left: Radius.circular(15),
                           ),
                         ),
+                        child: () {
+                          final photo = favorite.listing.media
+                              .where((m) => m.mediaType == 'photo')
+                              .map((m) => m.file)
+                              .firstOrNull;
+                          return photo == null
+                              ? null
+                              : Image.network(
+                                  photo,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) =>
+                                      const SizedBox.shrink(),
+                                );
+                        }(),
                       ),
                       Expanded(
                         child: Padding(

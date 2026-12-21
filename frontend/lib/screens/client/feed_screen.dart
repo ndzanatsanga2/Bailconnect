@@ -348,15 +348,15 @@ class _FilterBar extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _segment('play', _MediaTab.tout),
-          _segment('video', _MediaTab.videos),
-          _segment('images', _MediaTab.photos),
+          _segment('home', 'Tout', _MediaTab.tout),
+          _segment('video', 'Vidéos', _MediaTab.videos),
+          _segment('images', 'Photos', _MediaTab.photos),
         ],
       ),
     );
   }
 
-  Widget _segment(String icon, _MediaTab value) {
+  Widget _segment(String icon, String label, _MediaTab value) {
     final selected = tab == value;
     return InkWell(
       onTap: () => onChanged(value),
@@ -368,10 +368,24 @@ class _FilterBar extends StatelessWidget {
           color: selected ? Colors.white : Colors.transparent,
           borderRadius: BorderRadius.circular(9),
         ),
-        child: BcIcon(
-          icon,
-          size: 16,
-          color: selected ? AppColors.greenDark : Colors.white70,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BcIcon(
+              icon,
+              size: 14,
+              color: selected ? AppColors.greenDark : Colors.white,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: selected ? AppColors.greenDark : Colors.white,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -644,23 +658,22 @@ class _PhotoCarouselState extends State<_PhotoCarousel> {
           scrollDirection: Axis.horizontal,
           itemCount: widget.photos.length,
           onPageChanged: (i) => setState(() => _index = i),
-          itemBuilder: (context, i) => BcMediaStage(
-            // listing.media[].file est déjà une URL absolue (DRF la
-            // construit via request.build_absolute_uri) — même URL des deux
-            // côtés, l'image décodée est partagée via l'ImageCache (pas de
-            // second appel réseau).
-            cover: Image.network(
-              widget.photos[i].file,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => Container(
-                decoration: BoxDecoration(gradient: widget.gradient),
-              ),
-            ),
-            contain: Image.network(
-              widget.photos[i].file,
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
-            ),
+          // Photos en plein écran (recadrées) : les photos de logement sont
+          // presque toujours en paysage, l'affichage « contenu » laissait de
+          // larges bandes vides sur un écran portrait. La fiche du bien
+          // montre la photo entière.
+          itemBuilder: (context, i) => Image.network(
+            widget.photos[i].file,
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+            gaplessPlayback: true,
+            loadingBuilder: (context, child, progress) => progress == null
+                ? child
+                : DecoratedBox(
+                    decoration: BoxDecoration(gradient: widget.gradient),
+                  ),
+            errorBuilder: (_, _, _) =>
+                Container(decoration: BoxDecoration(gradient: widget.gradient)),
           ),
         ),
         if (widget.photos.length > 1)

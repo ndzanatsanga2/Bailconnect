@@ -13,22 +13,27 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('choisir Locataire affiche le message mobile-only sans naviguer', (
-    tester,
-  ) async {
-    await pumpLanding(tester);
+  testWidgets(
+    'choisir Locataire affiche le message mobile-only sans naviguer',
+    (tester) async {
+      await pumpLanding(tester);
 
-    expect(find.text(kClientMobileOnlyMessage), findsNothing);
-    await tester.tap(find.text('Locataire'));
-    await tester.pumpAndSettle();
+      expect(find.text(kClientMobileOnlyMessage), findsNothing);
+      await tester.ensureVisible(find.text('Locataire'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Locataire'));
+      await tester.pumpAndSettle();
 
-    expect(find.text(kClientMobileOnlyMessage), findsOneWidget);
-    expect(find.byType(WebLoginScreen), findsNothing);
-  });
+      expect(find.text(kClientMobileOnlyMessage), findsOneWidget);
+      expect(find.byType(WebLoginScreen), findsNothing);
+    },
+  );
 
   testWidgets('choisir Bailleur ouvre la connexion web', (tester) async {
     await pumpLanding(tester);
 
+    await tester.ensureVisible(find.text('Bailleur'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Bailleur'));
     await tester.pumpAndSettle();
 
@@ -38,6 +43,8 @@ void main() {
   testWidgets('choisir Administrateur ouvre la connexion web', (tester) async {
     await pumpLanding(tester);
 
+    await tester.ensureVisible(find.text('Administrateur'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Administrateur'));
     await tester.pumpAndSettle();
 

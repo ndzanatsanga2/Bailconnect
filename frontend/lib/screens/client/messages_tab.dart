@@ -7,8 +7,7 @@ import '../../data/auth_repository.dart';
 import '../../data/messaging_repository.dart';
 import '../../data/token_store.dart';
 import '../../theme/app_colors.dart';
-import '../../widgets/bc_button.dart';
-import '../../widgets/bc_icon.dart';
+import '../../widgets/bc_empty_state.dart';
 import '../auth/auth_helpers.dart';
 import '../messaging/chat_screen.dart';
 import '../messaging/conversations_list.dart';
@@ -106,24 +105,12 @@ class _MessagesTabState extends State<MessagesTab> {
     if (_checkingAuth) return const Center(child: CircularProgressIndicator());
 
     if (!_authenticated) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const BcIcon('chat', size: 36, color: AppColors.sub),
-              const SizedBox(height: 14),
-              const Text(
-                'Connectez-vous pour voir vos messages',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
-              ),
-              const SizedBox(height: 18),
-              BcButton(label: 'Se connecter', expand: false, onPressed: _login),
-            ],
-          ),
-        ),
+      return BcEmptyState(
+        image: 'assets/images/duplex.jpg',
+        titre: 'Échangez avec les bailleurs',
+        texte: 'Connectez-vous pour discuter avec les annonceurs et organiser vos visites.',
+        action: 'Se connecter',
+        onAction: _login,
       );
     }
 

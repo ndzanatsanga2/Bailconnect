@@ -9,11 +9,15 @@ class BcPasswordField extends StatefulWidget {
   final String label;
   final String? helperText;
 
+  /// Appelé quand l'utilisateur valide avec la touche Entrée.
+  final ValueChanged<String>? onSubmitted;
+
   const BcPasswordField({
     super.key,
     required this.controller,
     required this.label,
     this.helperText,
+    this.onSubmitted,
   });
 
   @override
@@ -28,6 +32,8 @@ class _BcPasswordFieldState extends State<BcPasswordField> {
     return TextField(
       controller: widget.controller,
       obscureText: _obscure,
+      onSubmitted: widget.onSubmitted,
+      textInputAction: widget.onSubmitted != null ? TextInputAction.done : null,
       decoration: InputDecoration(
         labelText: widget.label,
         helperText: widget.helperText,

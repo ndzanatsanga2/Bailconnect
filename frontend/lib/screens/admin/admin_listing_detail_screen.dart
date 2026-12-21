@@ -206,7 +206,9 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
     return SizedBox(
       height: 260,
       child: PageView(
-        controller: PageController(viewportFraction: media.length > 1 ? 0.92 : 1),
+        controller: PageController(
+          viewportFraction: media.length > 1 ? 0.92 : 1,
+        ),
         padEnds: false,
         children: [
           for (final item in media)

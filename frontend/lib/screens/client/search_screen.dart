@@ -37,7 +37,8 @@ class _SearchScreenState extends State<SearchScreen> {
 
   /// Au maximum, le curseur signifie « sans limite » : aucun filtre envoyé.
   bool get _sansLimite => _budgetMax >= _budgetPlafond;
-  String get _libelleBudget => _sansLimite ? 'Sans limite' : fcfaCourt(_budgetMax);
+  String get _libelleBudget =>
+      _sansLimite ? 'Sans limite' : fcfaCourt(_budgetMax);
   String? _propertyType;
   final Set<int> _selectedAmenities = {};
 

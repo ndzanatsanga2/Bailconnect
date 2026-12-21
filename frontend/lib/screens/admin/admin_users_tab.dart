@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/admin_repository.dart';
 import '../../data/api_client.dart';
+import '../../data/auth_repository.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/bc_badge.dart';
 import '../../widgets/bc_button.dart';
@@ -36,6 +37,7 @@ class AdminUsersTab extends StatefulWidget {
 
 class _AdminUsersTabState extends State<AdminUsersTab> {
   final _repository = AdminRepository(ApiClient());
+  int? _monId;
   String? _role;
   String? _search;
   String _ordering = '-date_joined';
@@ -46,6 +48,9 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
   @override
   void initState() {
     super.initState();
+    AuthRepository(ApiClient()).me().then((u) {
+      if (mounted) setState(() => _monId = u?.id);
+    });
     _load();
   }
 
@@ -98,9 +103,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
   Future<void> _openEditDialog(AdminUser user) async {
     final nameController = TextEditingController(text: user.fullName);
     final emailController = TextEditingController(text: user.email ?? '');
-    final phoneController = TextEditingController(
-      text: user.phoneNumber ?? '',
-    );
+    final phoneController = TextEditingController(text: user.phoneNumber ?? '');
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -305,7 +308,11 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                   background: bg,
                   foreground: fg,
                 ),
-                BcPill(label: statusLabel, background: statusBg, foreground: statusFg),
+                BcPill(
+                  label: statusLabel,
+                  background: statusBg,
+                  foreground: statusFg,
+                ),
                 Wrap(
                   spacing: 8,
                   runSpacing: 6,
@@ -317,7 +324,9 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                       variant: BcButtonVariant.ghost,
                       onPressed: () => _openEditDialog(user),
                     ),
-                    if (!user.isArchived)
+                    // Le backend refuse ces actions sur son propre compte :
+                    // inutile de les proposer.
+                    if (!user.isArchived && user.id != _monId)
                       user.isActive
                           ? BcButton(
                               label: 'Suspendre',
@@ -341,7 +350,7 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                         variant: BcButtonVariant.ghost,
                         onPressed: () => _reactivate(user),
                       ),
-                    if (!user.isArchived)
+                    if (!user.isArchived && user.id != _monId)
                       BcButton(
                         label: 'Archiver',
                         icon: 'bookmark',
@@ -349,13 +358,14 @@ class _AdminUsersTabState extends State<AdminUsersTab> {
                         variant: BcButtonVariant.ghost,
                         onPressed: () => _archive(user),
                       ),
-                    BcButton(
-                      label: 'Supprimer',
-                      icon: 'close',
-                      expand: false,
-                      variant: BcButtonVariant.ghost,
-                      onPressed: () => _delete(user),
-                    ),
+                    if (user.id != _monId)
+                      BcButton(
+                        label: 'Supprimer',
+                        icon: 'close',
+                        expand: false,
+                        variant: BcButtonVariant.ghost,
+                        onPressed: () => _delete(user),
+                      ),
                   ],
                 ),
               ];

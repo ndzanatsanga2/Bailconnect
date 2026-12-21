@@ -137,9 +137,17 @@ class _BcDataTableState<T> extends State<BcDataTable<T>> {
             Wrap(spacing: 8, runSpacing: 8, children: widget.filters!),
           ],
           const SizedBox(height: 14),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: _table(),
+          // Le tableau occupe toute la largeur disponible ; en dessous de
+          // [_largeurMin], il défile horizontalement plutôt que d'écraser
+          // les colonnes (montants et statuts coupés sur deux lignes).
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final largeur = math.max(constraints.maxWidth, _largeurMin);
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: _table(largeur),
+              );
+            },
           ),
           const SizedBox(height: 14),
           _pagination(),
@@ -148,18 +156,20 @@ class _BcDataTableState<T> extends State<BcDataTable<T>> {
     );
   }
 
-  Widget _table() {
+  static const double _largeurMin = 820;
+
+  Widget _table(double largeur) {
     if (widget.loading) {
-      return const SizedBox(
+      return SizedBox(
         height: 160,
-        width: 640,
-        child: Center(child: CircularProgressIndicator()),
+        width: largeur,
+        child: const Center(child: CircularProgressIndicator()),
       );
     }
     if (widget.rows.isEmpty) {
       return SizedBox(
         height: 120,
-        width: 640,
+        width: largeur,
         child: Center(
           child: Text(
             widget.emptyLabel,
@@ -169,7 +179,7 @@ class _BcDataTableState<T> extends State<BcDataTable<T>> {
       );
     }
     return SizedBox(
-      width: 640,
+      width: largeur,
       child: Table(
         columnWidths: {
           for (var i = 0; i < widget.columns.length; i++)

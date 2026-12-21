@@ -9,6 +9,7 @@ import '../../data/media_limits.dart';
 import '../../data/video_duration.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/bc_chip.dart';
+import '../../widgets/bc_content_bounds.dart';
 import '../../widgets/bc_icon.dart';
 import '../../widgets/bc_mobile_frame.dart';
 import '../../widgets/bc_sticky_bar.dart';
@@ -42,7 +43,9 @@ class _PublishListingScreenState extends State<PublishListingScreen> {
   final _whatsappController = TextEditingController(text: '+237');
 
   String _propertyType = _propertyTypes.first.$1;
-  final List<(XFile file, Uint8List bytes, String mediaType, int? durationSeconds)>
+  final List<
+    (XFile file, Uint8List bytes, String mediaType, int? durationSeconds)
+  >
   _pickedMedia = [];
   bool _submitting = false;
 
@@ -165,174 +168,182 @@ class _PublishListingScreenState extends State<PublishListingScreen> {
   Widget build(BuildContext context) {
     return BcMobileFrame(
       child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        IconButton(
-                          onPressed: () => Navigator.of(context).pop(false),
-                          icon: const BcIcon('back', size: 18),
-                        ),
-                        const Text(
-                          'Nouveau bien',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Text(
-                      '1/1',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.sub,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        // Sur ordinateur, formulaire limité à 820 px au lieu de toute la largeur.
+        body: BcContentBounds(
+          maxWidth: 820,
+          child: SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Row(
                         children: [
-                          Expanded(
-                            child: _mediaPickButton(
-                              icon: 'images',
-                              label: 'Ajouter des photos',
-                              onTap: _pickPhoto,
-                            ),
+                          IconButton(
+                            onPressed: () => Navigator.of(context).pop(false),
+                            icon: const BcIcon('back', size: 18),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _mediaPickButton(
-                              icon: 'video',
-                              label: _hasVideo
-                                  ? 'Vidéo ajoutée'
-                                  : 'Ajouter une vidéo (1m30 max)',
-                              onTap: _hasVideo ? null : _pickVideo,
+                          const Text(
+                            'Nouveau bien',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ],
                       ),
-                      if (_pickedMedia.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        SizedBox(
-                          height: 52,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: _pickedMedia.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(width: 8),
-                            itemBuilder: (context, index) =>
-                                _mediaThumbnail(_pickedMedia[index]),
-                          ),
+                      const Text(
+                        '1/1',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.sub,
                         ),
-                      ],
-                      const SizedBox(height: 16),
-                      _label('Titre & type'),
-                      _textField(
-                        _titleController,
-                        hint: 'Studio meublé · Yaoundé',
                       ),
-                      const SizedBox(height: 9),
-                      Wrap(
-                        spacing: 8,
-                        children: [
-                          for (final type in _propertyTypes)
-                            BcChip(
-                              label: type.$2,
-                              selected: _propertyType == type.$1,
-                              onTap: () =>
-                                  setState(() => _propertyType = type.$1),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 9),
-                      _textField(
-                        _descriptionController,
-                        hint: 'Description du bien',
-                        maxLines: 3,
-                      ),
-                      const SizedBox(height: 14),
-                      _label('Localisation'),
-                      _textField(
-                        _neighborhoodController,
-                        hint: 'Quartier (ex. Bastos)',
-                        icon: 'pin',
-                      ),
-                      const SizedBox(height: 9),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _textField(
-                              _rentController,
-                              hint: 'Loyer /mois',
-                              keyboardType: TextInputType.number,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _textField(
-                              _depositController,
-                              hint: 'Caution',
-                              keyboardType: TextInputType.number,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 9),
-                      _textField(
-                        _whatsappController,
-                        hint: 'WhatsApp de contact (+237)',
-                        icon: 'phone',
-                      ),
-                      const SizedBox(height: 14),
-                      _label('Modalités'),
-                      _textField(
-                        _termsController,
-                        hint: 'Conditions, durée du bail, avance exigée…',
-                        maxLines: 3,
-                      ),
-                      const SizedBox(height: 24),
                     ],
                   ),
                 ),
-              ),
-              BcStickyBar(
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: _submitting ? null : _submit,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.green,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(13),
-                      ),
-                    ),
-                    icon: const BcIcon('check', size: 17, color: Colors.white),
-                    label: Text(
-                      _submitting
-                          ? 'Publication...'
-                          : 'Publier — soumis à validation',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _mediaPickButton(
+                                icon: 'images',
+                                label: 'Ajouter des photos',
+                                onTap: _pickPhoto,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _mediaPickButton(
+                                icon: 'video',
+                                label: _hasVideo
+                                    ? 'Vidéo ajoutée'
+                                    : 'Ajouter une vidéo (1m30 max)',
+                                onTap: _hasVideo ? null : _pickVideo,
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (_pickedMedia.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            height: 52,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: _pickedMedia.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(width: 8),
+                              itemBuilder: (context, index) =>
+                                  _mediaThumbnail(_pickedMedia[index]),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 16),
+                        _label('Titre & type'),
+                        _textField(
+                          _titleController,
+                          hint: 'Studio meublé · Yaoundé',
+                        ),
+                        const SizedBox(height: 9),
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            for (final type in _propertyTypes)
+                              BcChip(
+                                label: type.$2,
+                                selected: _propertyType == type.$1,
+                                onTap: () =>
+                                    setState(() => _propertyType = type.$1),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 9),
+                        _textField(
+                          _descriptionController,
+                          hint: 'Description du bien',
+                          maxLines: 3,
+                        ),
+                        const SizedBox(height: 14),
+                        _label('Localisation'),
+                        _textField(
+                          _neighborhoodController,
+                          hint: 'Quartier (ex. Bastos)',
+                          icon: 'pin',
+                        ),
+                        const SizedBox(height: 9),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _textField(
+                                _rentController,
+                                hint: 'Loyer /mois',
+                                keyboardType: TextInputType.number,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _textField(
+                                _depositController,
+                                hint: 'Caution',
+                                keyboardType: TextInputType.number,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 9),
+                        _textField(
+                          _whatsappController,
+                          hint: 'WhatsApp de contact (+237)',
+                          icon: 'phone',
+                        ),
+                        const SizedBox(height: 14),
+                        _label('Modalités'),
+                        _textField(
+                          _termsController,
+                          hint: 'Conditions, durée du bail, avance exigée…',
+                          maxLines: 3,
+                        ),
+                        const SizedBox(height: 24),
+                      ],
                     ),
                   ),
                 ),
-              ),
-            ],
+                BcStickyBar(
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: _submitting ? null : _submit,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.green,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                      ),
+                      icon: const BcIcon(
+                        'check',
+                        size: 17,
+                        color: Colors.white,
+                      ),
+                      label: Text(
+                        _submitting
+                            ? 'Publication...'
+                            : 'Publier — soumis à validation',
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

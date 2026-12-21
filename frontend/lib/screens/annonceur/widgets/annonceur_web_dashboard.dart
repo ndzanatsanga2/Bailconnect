@@ -202,8 +202,8 @@ class AnnonceurWebDashboard extends StatelessWidget {
         ),
       ),
       3 => AnnonceurStatsView(listings: listings, leads: leads),
-      _ => SizedBox(
-        width: 380,
+      _ => ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640),
         child: AnnonceurProfilView(
           user: user,
           onLogout: onLogout,
@@ -303,7 +303,8 @@ class AnnonceurWebDashboard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         BcListingCard(
-          thumbnailGradient: AppGradients.all[listing.id % AppGradients.all.length],
+          thumbnailGradient:
+              AppGradients.all[listing.id % AppGradients.all.length],
           thumbnailImageUrl: media?.mediaType == 'photo' ? media!.file : null,
           neighborhood: listing.neighborhood,
           durationLabel: media?.mediaType == 'video' ? 'Vidéo' : null,
@@ -317,7 +318,6 @@ class AnnonceurWebDashboard extends StatelessWidget {
             listing: listing,
             repository: repository,
             onChanged: onChanged,
-            compact: true,
           ),
         ],
       ],
@@ -381,5 +381,4 @@ class AnnonceurWebDashboard extends StatelessWidget {
       ),
     );
   }
-
 }
