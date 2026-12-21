@@ -22,6 +22,15 @@ ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=[])
 # éviter un DisallowedHost, tout en gardant DJANGO_ALLOWED_HOSTS ci-dessus
 # pour surcharger/ajouter d'autres domaines (ex. domaine custom).
 RENDER_EXTERNAL_HOSTNAME = env("RENDER_EXTERNAL_HOSTNAME", default="")
+
+# Vercel : VERCEL=1 est posé sur les machines de build et d'exécution ; les
+# domaines du déploiement sont fournis par les variables VERCEL_*.
+SUR_VERCEL = env.bool("VERCEL", default=False)
+if SUR_VERCEL:
+    ALLOWED_HOSTS.append(".vercel.app")
+    for variable in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+        if env(variable, default=""):
+            ALLOWED_HOSTS.append(env(variable))
 if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
@@ -96,6 +105,11 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 if env("DATABASE_URL", default=""):
     DATABASES = {"default": env.db("DATABASE_URL")}
+    if SUR_VERCEL:
+        # Neon via son pooler (PgBouncer) : pas de curseurs côté serveur, et
+        # une connexion par requête (fonctions serverless).
+        DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+        DATABASES["default"]["CONN_MAX_AGE"] = 0
 else:
     DATABASES = {
         "default": {
@@ -299,6 +313,10 @@ if STORAGE_BACKEND == "s3":
             "querystring_auth": False,
         },
     }
+elif STORAGE_BACKEND == "vercel_blob":
+    # Vercel Blob : BLOB_READ_WRITE_TOKEN est ajouté par Vercel quand un
+    # magasin Blob est connecté au projet (voir config/vercel_blob.py).
+    STORAGES["default"] = {"BACKEND": "config.vercel_blob.VercelBlobStorage"}
 else:
     STORAGES["default"] = {"BACKEND": "django.core.files.storage.FileSystemStorage"}
     MEDIA_URL = "media/"
