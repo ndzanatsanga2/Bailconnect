@@ -7,6 +7,7 @@ import '../../theme/app_colors.dart';
 import '../../widgets/bc_button.dart';
 import '../../widgets/bc_chip.dart';
 import '../../widgets/bc_icon.dart';
+import '../../utils/format.dart';
 
 const _propertyTypes = [
   ('studio', 'Studio'),
@@ -31,7 +32,12 @@ class _SearchScreenState extends State<SearchScreen> {
   late Future<List<AmenityItem>> _amenitiesFuture;
 
   String? _neighborhood;
-  double _budgetMax = 150000;
+  static const double _budgetPlafond = 1000000;
+  double _budgetMax = _budgetPlafond;
+
+  /// Au maximum, le curseur signifie « sans limite » : aucun filtre envoyé.
+  bool get _sansLimite => _budgetMax >= _budgetPlafond;
+  String get _libelleBudget => _sansLimite ? 'Sans limite' : fcfaCourt(_budgetMax);
   String? _propertyType;
   final Set<int> _selectedAmenities = {};
 
@@ -45,7 +51,7 @@ class _SearchScreenState extends State<SearchScreen> {
     widget.onSearch(
       FeedFilters(
         neighborhood: _neighborhood,
-        budgetMax: _budgetMax.round(),
+        budgetMax: _sansLimite ? null : _budgetMax.round(),
         propertyType: _propertyType,
         amenityIds: _selectedAmenities.toList(),
       ),
@@ -118,10 +124,10 @@ class _SearchScreenState extends State<SearchScreen> {
             Slider(
               value: _budgetMax,
               min: 0,
-              max: 500000,
-              divisions: 50,
+              max: _budgetPlafond,
+              divisions: 40,
               activeColor: AppColors.green,
-              label: '${_budgetMax.round()} F',
+              label: _libelleBudget,
               onChanged: (v) => setState(() => _budgetMax = v),
             ),
             Row(
@@ -132,7 +138,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   style: TextStyle(color: AppColors.sub, fontSize: 11),
                 ),
                 Text(
-                  '${_budgetMax.round()} F',
+                  _libelleBudget,
                   style: const TextStyle(
                     color: AppColors.greenDark,
                     fontWeight: FontWeight.w800,

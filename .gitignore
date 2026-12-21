@@ -30,3 +30,6 @@ frontend/**/ios/Flutter/Generated.xcconfig
 .idea/
 .DS_Store
 Thumbs.db
+
+# Captures des tests golden en échec
+frontend/test/failures/

@@ -20,6 +20,7 @@ import '../../widgets/bc_media_stage.dart';
 import '../../widgets/bc_mobile_frame.dart';
 import '../auth/auth_helpers.dart';
 import '../messaging/chat_screen.dart';
+import '../../utils/format.dart';
 
 ListingMediaItem? _videoOf(PublicListing listing) {
   for (final m in listing.media) {
@@ -296,7 +297,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                               Row(
                                 children: [
                                   Text(
-                                    '${listing.rentAmount} FCFA',
+                                    fcfa(listing.rentAmount),
                                     style: const TextStyle(
                                       fontSize: 21,
                                       fontWeight: FontWeight.w800,

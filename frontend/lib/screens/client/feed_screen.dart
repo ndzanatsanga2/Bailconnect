@@ -15,6 +15,7 @@ import '../../widgets/bc_button.dart';
 import '../../widgets/bc_icon.dart';
 import '../../widgets/bc_media_stage.dart';
 import '../auth/auth_helpers.dart';
+import '../../utils/format.dart';
 
 // Hauteur approximative de BcBottomNav (superposée par-dessus le média, voir
 // ClientShell.extendBody) — réservée pour que le bloc infos/actions ne passe
@@ -227,7 +228,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
 
   Future<void> _share(PublicListing listing) async {
     final text =
-        '${listing.title} — ${listing.neighborhood} — ${listing.rentAmount} FCFA/mois';
+        '${listing.title} — ${listing.neighborhood} — ${fcfa(listing.rentAmount)}/mois';
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -805,7 +806,7 @@ class _InfoBlock extends StatelessWidget {
               fontSize: 19,
             ),
             children: [
-              TextSpan(text: '${listing.rentAmount} FCFA'),
+              TextSpan(text: fcfa(listing.rentAmount)),
               const TextSpan(
                 text: ' /mois',
                 style: TextStyle(

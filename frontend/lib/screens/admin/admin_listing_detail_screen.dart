@@ -9,6 +9,7 @@ import '../../widgets/bc_badge.dart';
 import '../../widgets/bc_button.dart';
 import '../../widgets/bc_icon.dart';
 import '../../widgets/bc_media_stage.dart';
+import '../../utils/format.dart';
 
 const _statusLabels = {
   'en_attente': 'En attente',
@@ -267,7 +268,7 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
           Row(
             children: [
               Text(
-                '${listing.rentAmount} FCFA',
+                fcfa(listing.rentAmount),
                 style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
@@ -289,7 +290,7 @@ class _AdminListingDetailScreenState extends State<AdminListingDetailScreen> {
           _infoRow('phone', listing.whatsappNumber),
           _infoRow('user', listing.ownerDisplay),
           if (listing.depositAmount > 0)
-            _infoRow('chart', 'Caution : ${listing.depositAmount} FCFA'),
+            _infoRow('chart', 'Caution : ${fcfa(listing.depositAmount)}'),
           if (listing.source == 'amorce' && listing.seedContactName.isNotEmpty)
             _infoRow(
               'users',

@@ -9,6 +9,7 @@ import '../../widgets/bc_chip.dart';
 import '../../widgets/bc_data_table.dart';
 import 'admin_listing_detail_screen.dart';
 import 'admin_publish_listing_screen.dart';
+import '../../utils/format.dart';
 
 const _statusFilters = [
   (null, 'Toutes'),
@@ -251,7 +252,7 @@ class _AdminListingsTabState extends State<AdminListingsTab> {
                 ),
                 Text(listing.ownerDisplay, overflow: TextOverflow.ellipsis),
                 Text(listing.neighborhood, overflow: TextOverflow.ellipsis),
-                Text('${listing.rentAmount} F'),
+                Text(fcfaCourt(listing.rentAmount)),
                 BcPill(
                   label: _statusLabels[listing.status] ?? listing.status,
                   background: bg,

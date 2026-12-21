@@ -14,6 +14,7 @@ import '../../messaging/chat_view.dart';
 import '../../messaging/conversations_list.dart';
 import 'annonceur_common.dart';
 import 'freshness_actions.dart';
+import '../../../utils/format.dart';
 
 const _tabTitles = [
   'Mes biens',
@@ -202,7 +203,7 @@ class AnnonceurMobileDashboard extends StatelessWidget {
               durationLabel: media?.mediaType == 'video' ? 'Vidéo' : null,
               title: listing.title,
               status: _statusFor(listing.status),
-              pills: ['${listing.rentAmount} F'],
+              pills: [fcfaCourt(listing.rentAmount)],
             ),
             if (listing.status == 'publiee' || listing.status == 'expiree')
               FreshnessActions(

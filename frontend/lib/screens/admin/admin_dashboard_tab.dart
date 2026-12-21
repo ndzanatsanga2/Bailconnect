@@ -7,6 +7,7 @@ import '../../widgets/bc_button.dart';
 import '../../widgets/bc_card.dart';
 import '../../widgets/bc_kpi_card.dart';
 import '../../widgets/bc_trend_chart.dart';
+import '../../utils/format.dart';
 
 /// Vue d'ensemble — KPI et tendances de la plateforme, avec un aperçu de la
 /// file de validation renvoyant vers l'onglet Annonces pour l'action complète.
@@ -258,7 +259,7 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
         cell(Text(listing.title)),
         cell(Text(listing.ownerDisplay)),
         cell(Text(listing.neighborhood)),
-        cell(Text('${listing.rentAmount} F')),
+        cell(Text(fcfaCourt(listing.rentAmount))),
         cell(
           Row(
             children: [

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../data/api_client.dart';
 import '../../data/auth_repository.dart';
 import '../../data/messaging_repository.dart';
+import '../../data/token_store.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/bc_button.dart';
 import '../../widgets/bc_icon.dart';
@@ -36,11 +37,13 @@ class _MessagesTabState extends State<MessagesTab> {
   @override
   void initState() {
     super.initState();
+    TokenStore.sessionChanges.addListener(_checkAuth);
     _checkAuth();
   }
 
   @override
   void dispose() {
+    TokenStore.sessionChanges.removeListener(_checkAuth);
     _pollTimer?.cancel();
     super.dispose();
   }
@@ -48,10 +51,14 @@ class _MessagesTabState extends State<MessagesTab> {
   Future<void> _checkAuth() async {
     final authenticated = await _authRepository.isAuthenticated;
     if (!mounted) return;
+    _pollTimer?.cancel();
+    _pollTimer = null;
     setState(() {
       _authenticated = authenticated;
       _checkingAuth = false;
+      if (!authenticated) _conversations = [];
     });
+    if (!authenticated) widget.onUnreadChanged?.call(0);
     if (authenticated) {
       _refresh();
       _pollTimer = Timer.periodic(_pollInterval, (_) => _refresh());
@@ -76,9 +83,8 @@ class _MessagesTabState extends State<MessagesTab> {
 
   Future<void> _login() async {
     if (await ensureAuthenticated(context)) {
-      setState(() => _authenticated = true);
-      _refresh();
-      _pollTimer = Timer.periodic(_pollInterval, (_) => _refresh());
+      // Le signal de session (TokenStore) déclenche _checkAuth, qui démarre
+      // le rafraîchissement : rien d'autre à faire ici.
     }
   }
 

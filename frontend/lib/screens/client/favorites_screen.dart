@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import '../../data/api_client.dart';
 import '../../data/auth_repository.dart';
 import '../../data/favorite_repository.dart';
+import '../../data/token_store.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_gradients.dart';
 import '../../widgets/bc_button.dart';
 import '../../widgets/bc_icon.dart';
 import '../auth/auth_helpers.dart';
 import 'listing_detail_screen.dart';
+import '../../utils/format.dart';
 
 /// Liste des biens favoris du locataire connecté.
 class FavoritesScreen extends StatefulWidget {
@@ -28,7 +30,14 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   @override
   void initState() {
     super.initState();
+    TokenStore.sessionChanges.addListener(_checkAuth);
     _checkAuth();
+  }
+
+  @override
+  void dispose() {
+    TokenStore.sessionChanges.removeListener(_checkAuth);
+    super.dispose();
   }
 
   Future<void> _checkAuth() async {
@@ -166,7 +175,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                '${favorite.listing.rentAmount} FCFA',
+                                fcfa(favorite.listing.rentAmount),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 12,

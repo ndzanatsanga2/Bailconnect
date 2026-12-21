@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../data/token_store.dart';
 import '../../data/api_client.dart';
 import '../../data/auth_repository.dart';
 import '../../theme/app_colors.dart';
@@ -36,10 +37,16 @@ class _ProfileTabState extends State<ProfileTab> {
   void initState() {
     super.initState();
     _meFuture = _authRepository.me();
+    TokenStore.sessionChanges.addListener(_onSession);
+  }
+
+  void _onSession() {
+    if (mounted) _refresh();
   }
 
   @override
   void dispose() {
+    TokenStore.sessionChanges.removeListener(_onSession);
     _whatsappController.dispose();
     super.dispose();
   }
