@@ -2,6 +2,7 @@
 Django settings for config project.
 """
 
+import sys
 from pathlib import Path
 
 import environ
@@ -219,7 +220,8 @@ if not OTP_REQUIRED:
     print(
         "[bailconnect] ATTENTION : OTP_REQUIRED=False — vérification de "
         "propriété email/téléphone désactivée (inscription sans code, "
-        "réinitialisation de mot de passe indisponible). Mode test uniquement."
+        "réinitialisation de mot de passe indisponible). Mode test uniquement.",
+        file=sys.stderr,
     )
 
 # Email / OTP (interface abstraite — voir users/services/email.py)
@@ -326,7 +328,10 @@ else:
 # worker, pour confirmer quel backend est réellement actif en prod (un
 # STORAGE_BACKEND mal positionné en amont bascule silencieusement sur le
 # disque local éphémère, sans erreur ni exception).
-print(f"[bailconnect] Storage backend actif : {STORAGES['default']['BACKEND']}")
+print(
+    f"[bailconnect] Storage backend actif : {STORAGES['default']['BACKEND']}",
+    file=sys.stderr,
+)
 
 # Divers
 
